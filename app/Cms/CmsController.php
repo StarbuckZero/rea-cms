@@ -9,6 +9,7 @@ use ReaCms\Auth\SessionContext;
 use ReaCms\Auth\User;
 use ReaCms\Api\Policy\OriginAllowlist;
 use ReaCms\Api\Template\PluginApiRenderer;
+use ReaCms\Content\ContentException;
 use ReaCms\Content\Slugger;
 use ReaCms\Core\Http\Request;
 use ReaCms\Core\Http\Response;
@@ -67,7 +68,14 @@ final class CmsController
                 'message' => 'A title and content are required.',
             ]);
         }
-        $slug = (new Slugger())->slug($form['slug'] ?? $title);
+        $customSlug = trim($form['slug'] ?? '');
+        try {
+            $slug = (new Slugger())->slug($customSlug === '' ? $title : $customSlug);
+        } catch (ContentException) {
+            return $this->failure($request, $session, $user, 422, 'Invalid blog slug', 'cms/message', [
+                'message' => 'Enter a slug that includes letters or numbers, for example my-first-post.',
+            ]);
+        }
         $status = ($form['status'] ?? '') === 'published' ? 'published' : 'draft';
         $mediaId = filter_var($form['featured_media_id'] ?? null, FILTER_VALIDATE_INT);
         $this->contents->saveBlog($id, $user->id, [
