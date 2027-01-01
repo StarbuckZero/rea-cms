@@ -243,6 +243,7 @@ export class RichTextEditor {
   syncHidden() {
     if (this.mode === "html") return;
     this.source.value = this.surface.innerHTML;
+    this.source.dispatchEvent(new Event("input", {bubbles: true}));
   }
 
   handleSubmit(event) {
