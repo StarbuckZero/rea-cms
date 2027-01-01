@@ -8,6 +8,7 @@ use ReaCms\Plugin\SafeHtml;
 /** @var array<string, mixed>|null $post */
 /** @var list<array<string, mixed>> $media */
 /** @var string $csrfToken */
+/** @var int $blogUserId */
 $id = (int) ($post['id'] ?? 0);
 $content = SafeHtml::sanitize((string) ($post['content'] ?? ''))->value;
 ?>
@@ -16,7 +17,15 @@ $content = SafeHtml::sanitize((string) ($post['content'] ?? ''))->value;
     <h1 class="mt-3 text-3xl font-bold"><?= $id ? 'Edit post' : 'New post' ?></h1>
 
     <form class="panel mt-8 space-y-5" method="post"
-          action="<?= $id ? '/cms/blog/' . $id : '/cms/blog' ?>" data-blog-form>
+          action="<?= $id ? '/cms/blog/' . $id : '/cms/blog' ?>" data-blog-form
+          data-blog-user="<?= $blogUserId ?>" data-blog-post="<?= $id ?>">
+        <input type="hidden" name="_draft_revision">
+        <div class="button-row">
+            <span role="status" data-draft-status></span>
+            <span data-draft-discard hidden>
+                <button type="button" class="button-secondary">Discard local changes</button>
+            </span>
+        </div>
         <input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">
         <label class="form-label">Title
             <input class="form-input" name="title" value="<?= $escape($post['title'] ?? '') ?>" required>
@@ -208,4 +217,4 @@ $content = SafeHtml::sanitize((string) ($post['content'] ?? ''))->value;
         </div>
     </dialog>
 </section>
-<script type="module" src="/assets/editor.js?v=2"></script>
+<script type="module" src="/assets/editor.js?v=3"></script>
