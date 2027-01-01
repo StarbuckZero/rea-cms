@@ -84,7 +84,12 @@ final class CmsController
             'featured_media_id' => is_int($mediaId) ? $mediaId : null,
             'publish_at' => $status === 'published' ? date('Y-m-d H:i:s') : null,
         ]);
-        return $this->auth->sessions->withCookie(Response::redirect('/cms/blog'), $session);
+        $location = '/cms/blog';
+        $revision = $form['_draft_revision'] ?? '';
+        if (preg_match('/^[a-f0-9]{32}$/D', $revision) === 1) {
+            $location .= '#saved=' . ($id ?? 0) . '.' . $revision;
+        }
+        return $this->auth->sessions->withCookie(Response::redirect($location), $session);
     }
 
     public function uploadBlogImage(Request $request): Response
@@ -706,6 +711,9 @@ final class CmsController
             return $context;
         }
         [$session, $user] = $context;
+        if ($pluginId === 'blog') {
+            $data['blogUserId'] = $user->id;
+        }
         $content = $this->views->render($view, [...$data, 'csrfToken' => $this->auth->csrf->token($session->token)]);
         return $this->auth->sessions->withCookie($this->render($request, $user, $title, $content), $session);
     }
